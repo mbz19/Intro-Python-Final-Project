@@ -1,0 +1,19 @@
+{% extends "bootstrap_5_layout.html" %}
+{% block title %}Admin | GCI{% endblock %}
+
+{% block content %}
+<h1 class="h3">Board Admin</h1>
+<div class="list-group my-3">
+  <a class="list-group-item list-group-item-action" href="{{ holdings_sheet_url }}" target="_blank" rel="noopener">
+    <strong>Edit holdings ↗</strong><br>
+    <small class="text-muted">Opens GCI Positions (Live). Changes appear here on the next page load.</small>
+  </a>
+  <a class="list-group-item list-group-item-action" href="{{ attendance_sheet_url }}" target="_blank" rel="noopener">
+    <strong>Attendance form responses ↗</strong><br>
+    <small class="text-muted">Fix a typo'd NetID or remove a duplicate check-in.</small>
+  </a>
+  <a class="list-group-item list-group-item-action" href="{{ url_for('attendance_routes.attendance') }}">
+    <strong>View attendance</strong>
+  </a>
+</div>
+{% endblock %}
