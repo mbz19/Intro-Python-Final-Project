@@ -1,0 +1,67 @@
+{% extends "bootstrap_5_layout.html" %}
+{% block title %}Dashboard | GCI{% endblock %}
+
+{% block content %}
+{% macro holdings_table(rows) %}
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead class="table-light">
+      <tr><th>Ticker</th><th>Company</th><th class="text-end">Value</th><th class="text-end">Gain/Loss</th><th class="text-end">Return</th></tr>
+    </thead>
+    <tbody>
+    {% for h in rows %}
+      <tr>
+        <td><a href="{{ h.yahoo_url }}" target="_blank" rel="noopener">{{ h.ticker }}</a></td>
+        <td>{{ h.name }}</td>
+        <td class="text-end">{{ h.market_value | usd }}</td>
+        <td class="text-end {{ 'gain' if h.gain >= 0 else 'loss' }}">{{ h.gain | usd }}</td>
+        <td class="text-end {{ 'gain' if h.gain >= 0 else 'loss' }}">{{ h.return_pct | pct }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="text-muted">Nothing to show.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+<div class="d-flex justify-content-between align-items-baseline flex-wrap">
+  <h1 class="h3">Portfolio Dashboard</h1>
+  <small class="text-muted">Last updated {{ updated_at }}</small>
+</div>
+
+<div class="row g-3 my-2">
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">Current Value</div>
+    <div class="fs-4 fw-bold">{{ summary.total_value | usd }}</div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">Cost Basis</div>
+    <div class="fs-4 fw-bold">{{ summary.total_cost | usd }}</div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">Total Gain/Loss</div>
+    <div class="fs-4 fw-bold {{ 'gain' if summary.total_gain >= 0 else 'loss' }}">{{ summary.total_gain | usd }}</div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">Portfolio Return</div>
+    <div class="fs-4 fw-bold {{ 'gain' if summary.total_gain >= 0 else 'loss' }}">{{ summary.total_return | pct }}</div>
+  </div></div></div>
+</div>
+
+<p class="text-muted">
+  {{ summary.count }} holdings · {{ summary.winners }} up · {{ summary.losers }} down ·
+  <a href="{{ url_for('holdings_routes.holdings_list') }}">See all holdings</a>
+</p>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2 class="h5">Top gainers</h2>
+    {{ holdings_table(top_gainers) }}
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h5">Biggest losers</h2>
+    {{ holdings_table(top_losers) }}
+  </div>
+</div>
+{% endblock %}
