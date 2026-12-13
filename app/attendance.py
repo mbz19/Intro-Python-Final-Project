@@ -15,7 +15,6 @@ def meeting_dates(first=FIRST_MEETING, count=MEETING_COUNT):
 def clean_netid(value):
     return str(value).split("@")[0].strip().lower()
 
-
 def parse_timestamp(value):
     try:
         return datetime.strptime(str(value).strip(), "%m/%d/%Y %H:%M:%S")

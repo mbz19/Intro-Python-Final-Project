@@ -58,7 +58,6 @@ def get_holdings_rows():
 
 
 def get_attendance_rows():
-    """The whole form-responses tab, header row included."""
     tab = get_tab_name(ATTENDANCE_SHEET_ID, ATTENDANCE_GID)
     return get_values(ATTENDANCE_SHEET_ID, f"'{tab}'!A:Z")
 
