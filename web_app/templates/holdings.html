@@ -3,7 +3,12 @@
 
 {% block content %}
 {% macro sort_link(label, key) -%}
-  {% set next_order = 'asc' if (sort_by == key and order == 'desc') else 'desc' %}
+  {% set first_order = 'asc' if key in ('name', 'symbol') else 'desc' %}
+  {% if sort_by == key %}
+    {% set next_order = 'asc' if order == 'desc' else 'desc' %}
+  {% else %}
+    {% set next_order = first_order %}
+  {% endif %}
   <a class="text-reset" href="{{ url_for('holdings_routes.holdings_list', sort=key, order=next_order, movers=movers) }}">
     {{ label }}{% if sort_by == key %} {{ '▼' if order == 'desc' else '▲' }}{% endif %}
   </a>

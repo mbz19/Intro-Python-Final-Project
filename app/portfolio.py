@@ -104,8 +104,10 @@ def sort_holdings(holdings, sort_by="value", descending=True):
     key = SORT_KEYS.get(sort_by, "market_value")
     present = [h for h in holdings if h[key] is not None]
     missing = [h for h in holdings if h[key] is None]
-    return sorted(present, key=lambda h: h[key], reverse=descending) + missing
-
+    def sort_value(h):
+        value = h[key]
+        return value.lower() if isinstance(value, str) else value  # "apple" and "Apple" sort together
+    return sorted(present, key=sort_value, reverse=descending) + missing
 
 def big_movers(holdings, threshold_pct):
     limit = threshold_pct / 100
