@@ -2,12 +2,16 @@
 
 SORT_KEYS = {
     "name": "name",
-    "symbol": "symbol",
+    "symbol": "ticker",  # the column shows the ticker, not "NASDAQ:AAPL"
+    "qty": "qty",
+    "cost": "cost_per_share",
+    "price": "price",
     "value": "market_value",
     "gain": "gain",
     "return": "return_pct",
     "weekly": "weekly_pct",
     "weight": "weight",
+    "pe": "pe",
 }
 
 

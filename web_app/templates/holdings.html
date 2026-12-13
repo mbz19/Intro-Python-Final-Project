@@ -35,15 +35,15 @@
       <tr>
         <th>{{ sort_link("Ticker", "symbol") }}</th>
         <th>{{ sort_link("Company", "name") }}</th>
-        <th class="text-end">Qty</th>
-        <th class="text-end">Cost/share</th>
-        <th class="text-end">Price</th>
+        <th class="text-end">{{ sort_link("Qty", "qty") }}</th>
+        <th class="text-end">{{ sort_link("Cost/share", "cost") }}</th>
+        <th class="text-end">{{ sort_link("Price", "price") }}</th>
         <th class="text-end">{{ sort_link("Value", "value") }}</th>
         <th class="text-end">{{ sort_link("Gain/Loss", "gain") }}</th>
         <th class="text-end">{{ sort_link("Return", "return") }}</th>
         <th class="text-end">{{ sort_link("Weekly", "weekly") }}</th>
         <th class="text-end">{{ sort_link("Weight", "weight") }}</th>
-        <th class="text-end">P/E</th>
+        <th class="text-end">{{ sort_link("P/E", "pe") }}</th>
         <th>News</th>
       </tr>
     </thead>

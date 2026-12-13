@@ -1,8 +1,8 @@
 import pytest
 
+from app.portfolio import SORT_KEYS, yahoo_ticker
 from web_app import create_app
 
-HOLDINGS = [["Apple Inc", "NASDAQ:AAPL", 10, 100, 1000, 150, 1500, 0.5, 0.02, 500, 30]]
 ATTENDANCE = [
     ["Timestamp", "Are you here?", "What day is today?", "NetID"],
     ["9/30/2026 20:05:00", "Yes", "9/30/2026", "ab123"],
@@ -10,10 +10,10 @@ ATTENDANCE = [
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, sheet_rows):
     # swap the Google calls for fake rows, so tests never touch the real sheets
-    monkeypatch.setattr("web_app.routes.home_routes.get_holdings_rows", lambda: HOLDINGS)
-    monkeypatch.setattr("web_app.routes.holdings_routes.get_holdings_rows", lambda: HOLDINGS)
+    monkeypatch.setattr("web_app.routes.home_routes.get_holdings_rows", lambda: sheet_rows)
+    monkeypatch.setattr("web_app.routes.holdings_routes.get_holdings_rows", lambda: sheet_rows)
     monkeypatch.setattr("web_app.routes.attendance_routes.get_attendance_rows", lambda: ATTENDANCE)
     monkeypatch.setenv("ADMIN_KEY", "test-key")
 
@@ -22,16 +22,28 @@ def client(monkeypatch):
     return app.test_client()
 
 
-def test_dashboard(client):
+def test_dashboard(client, stocks):
     response = client.get("/")
     assert response.status_code == 200
-    assert b"AAPL" in response.data
+    top_gainer = max(stocks, key=lambda row: row[9])
+    assert yahoo_ticker(top_gainer[1]) in response.data.decode()
 
 
-def test_holdings(client):
-    response = client.get("/holdings?sort=gain&order=desc&movers=1")
+def test_holdings(client, stocks):
+    response = client.get("/holdings?sort=gain&order=desc&movers=5")
     assert response.status_code == 200
-    assert b"finance.yahoo.com/quote/AAPL" in response.data
+    page = response.data.decode()
+    for row in stocks:
+        is_mover = abs(row[8]) >= 0.05
+        link = f"finance.yahoo.com/quote/{yahoo_ticker(row[1])}/news"
+        assert (link in page) == is_mover
+
+
+def test_holdings_columns_are_sortable(client):
+    page = client.get("/holdings").data.decode()
+    for key in SORT_KEYS:
+        assert f"sort={key}&" in page
+        assert "▼" in client.get(f"/holdings?sort={key}&order=desc").data.decode()
 
 
 def test_attendance_requires_admin(client):
