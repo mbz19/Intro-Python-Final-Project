@@ -39,14 +39,17 @@ The app reads Google Sheets live on every page load. Any edit to the sheets show
 
 ### 1. Clone and install
 
+You need will need Anaconda installed to continue.
+
 ```bash
 git clone https://github.com/mbz19/Intro-Python-Final-Project.git
 cd Intro-Python-Final-Project
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+conda create -n gci-env python=3.11 # Only needs to be done the first time you run the program.
+conda activate gci-env
 pip install -r requirements.txt
 ```
 
+Run `conda activate gci-env` again each time you open a new terminal.
 ### 2. Get a Google Sheets API key
 
 1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Sheets API**.

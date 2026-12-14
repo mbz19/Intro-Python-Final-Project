@@ -1,5 +1,5 @@
 # conftest.py
-# Its presence in the project root lets pytest import `app` and `web_app` from the test/ folder.
+# This lets pytest import `app` and `web_app` from the test/ folder.
 # The fixtures below make up holdings for the tests, so no real stocks are written into them.
 
 import random

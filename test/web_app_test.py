@@ -11,7 +11,7 @@ ATTENDANCE = [
 
 @pytest.fixture
 def client(monkeypatch, sheet_rows):
-    # swap the Google calls for fake rows, so tests never touch the real sheets
+    # Swap the Google calls for fake rows, so tests never touch the real sheets
     monkeypatch.setattr("web_app.routes.home_routes.get_holdings_rows", lambda: sheet_rows)
     monkeypatch.setattr("web_app.routes.holdings_routes.get_holdings_rows", lambda: sheet_rows)
     monkeypatch.setattr("web_app.routes.attendance_routes.get_attendance_rows", lambda: ATTENDANCE)
