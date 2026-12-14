@@ -1,7 +1,8 @@
 from datetime import date
 
 from app.attendance import (
-    meeting_dates, clean_netid, parse_check_ins, build_attendance, below_threshold,
+    meeting_dates, meetings_between, default_end, clean_netid,
+    parse_check_ins, build_attendance, below_threshold,
 )
 
 ROWS = [
@@ -54,3 +55,24 @@ def test_build_attendance():
 def test_below_threshold():
     data = build_attendance(parse_check_ins(ROWS), today=TODAY)
     assert [m["netid"] for m in below_threshold(data["members"], 75)] == ["ef789", "ab123"]
+
+
+
+def test_meetings_between_starts_on_first_wednesday():
+    assert meetings_between(date(2026, 9, 28), date(2026, 10, 14)) == [
+        date(2026, 9, 30), date(2026, 10, 7), date(2026, 10, 14),
+    ]
+
+def test_default_end_is_twelve_meetings_later():
+    assert default_end(date(2026, 9, 30)) == date(2026, 12, 16)
+
+
+def test_start_date_limits_the_analysis():
+    meetings = meetings_between(date(2026, 10, 7), date(2026, 10, 7))
+    data = build_attendance(parse_check_ins(ROWS, meetings), meetings, today=TODAY)
+    members = {m["netid"]: m for m in data["members"]}
+    assert data["meetings"] == [date(2026, 10, 7)]
+    assert members["cd456"]["rate"] == 1.0
+    assert members["ab123"]["rate"] == 0     # only made it on 9/30, which is before the start
+    assert "ef789" not in members             # only submitted on 10/8, after the end
+    assert [r["reason"] for r in data["rejected"]] == ["Outside 8–9 pm", "No NetID"]

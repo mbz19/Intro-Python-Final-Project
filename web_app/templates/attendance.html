@@ -4,19 +4,29 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-baseline flex-wrap">
   <h1 class="h3">Attendance</h1>
-  <small class="text-muted">{{ meetings|length }} meetings held · Wednesdays 8–9 pm · last updated {{ updated_at }}</small>
+  <small class="text-muted">
+    {{ start.strftime('%m/%d/%Y') }} – {{ end.strftime('%m/%d/%Y') }} ·
+    {{ meetings|length }} meetings held · Wednesdays 8–9 pm · last updated {{ updated_at }}
+  </small>
 </div>
 
-<form class="row g-2 align-items-center my-3" method="get">
-  <div class="col-auto"><label for="below" class="col-form-label">Show members below</label></div>
+<form class="row g-2 align-items-end my-3" method="get">
   <div class="col-auto">
-    <input type="number" min="0" max="100" step="5" id="below" name="below" style="width: 6rem"
+    <label for="start" class="form-label small mb-1">Start date</label>
+    <input type="date" id="start" name="start" class="form-control form-control-sm" value="{{ start.isoformat() }}">
+  </div>
+  <div class="col-auto">
+    <label for="end" class="form-label small mb-1">End date</label>
+    <input type="date" id="end" name="end" class="form-control form-control-sm" value="{{ end.isoformat() }}">
+  </div>
+  <div class="col-auto">
+    <label for="below" class="form-label small mb-1">Members below (%)</label>
+    <input type="number" min="0" max="100" step="5" id="below" name="below" style="width: 7rem"
            class="form-control form-control-sm" value="{{ below if below is not none else '' }}">
   </div>
-  <div class="col-auto">%</div>
   <div class="col-auto">
-    <button class="btn btn-sm btn-primary">Filter</button>
-    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('attendance_routes.attendance') }}">Clear</a>
+    <button class="btn btn-sm btn-primary">Apply</button>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('attendance_routes.attendance') }}">Reset</a>
   </div>
 </form>
 
