@@ -4,9 +4,9 @@ from datetime import date, datetime, time, timedelta
 
 FIRST_MEETING = date(2026, 9, 30)   # default start date: first Wednesday meeting of the semester
 MEETING_COUNT = 12                  # default length: 12 weekly meetings
-MEETING_WEEKDAY = 2                 # Monday is 0, so Wednesday is 2
-WINDOW_START = time(20, 0)          # 8:00 pm
-WINDOW_END = time(21, 0)            # 9:00 pm
+MEETING_WEEKDAY = 2                 # Monday is 0, so Wednesday (when we meet) is 2
+WINDOW_START = time(20, 0)          # 8:00 pm, start of meetings
+WINDOW_END = time(21, 0)            # 9:00 pm, end of meetings
 
 
 def meeting_dates(first=FIRST_MEETING, count=MEETING_COUNT):
@@ -64,7 +64,7 @@ def parse_check_ins(rows, meetings=None):
         submitted = parse_timestamp(row[time_col])
 
         if submitted is not None and not first <= submitted.date() <= last:
-            continue  # outside the dates being analyzed
+            continue  # continues if outside the dates being analyzed
 
         if not netid:
             reason = "No NetID"
