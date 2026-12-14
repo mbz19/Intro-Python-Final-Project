@@ -2,8 +2,6 @@
 
 # GCI Dashboard
 
-[![Python application](https://github.com/mbz19/Intro-Python-Final-Project/actions/workflows/python-app.yml/badge.svg)](https://github.com/mbz19/Intro-Python-Final-Project/actions/workflows/python-app.yml)
-
 A Flask web app for **Georgetown Collegiate Investors (GCI)**. It brings the club's portfolio and attendance, which live in separate Google Sheets, into one place:
 
 1. **Portfolio dashboard:** total value, cost basis, gain/loss and portfolio return, plus the top gainers and losers.
