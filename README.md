@@ -116,7 +116,7 @@ Open http://127.0.0.1:5000.
 ### Attendance (Google Form responses)
 A check-in **counts** only when all of these are true:
 - It has a NetID. Anything after `@` is dropped, so `abc12@georgetown.edu` counts as `abc12`.
-- It was submitted on a **meeting Wednesday**. There are 12 weekly meetings starting **9/30/2026**.
+- It was submitted on a **meeting Wednesday**. 16 weekly meetings are starting **9/30/2026**.
 - It was submitted between **8:00 and 9:00 pm**.
 
 Double submissions count once. Attendance rates use only the meetings held so far. Submissions that don't count are listed on the attendance page with the reason.
@@ -125,7 +125,7 @@ To change the schedule, edit the constants at the top of `app/attendance.py`:
 
 ```python
 FIRST_MEETING = date(2026, 9, 30)
-MEETING_COUNT = 12
+MEETING_COUNT = 16
 WINDOW_START = time(20, 0)
 WINDOW_END = time(21, 0)
 ```
@@ -151,8 +151,8 @@ The tests use fake rows and stub out the Google calls, so they need no API key o
 
 ## Known limitations
 
-- **Board edits:** An API key can only *read* sheets, so board members edit holdings in the Google Sheet. The Admin page links to it. Editing from the app would need a Google service account.
-- **Never-checked-in members:** Members who never submitted the form don't appear in attendance. A roster tab would fix this.
+- **Board edits:** An API key can only read sheets, so board members edit holdings in the Google Sheet. The Admin page links to it. Editing from the app would need a Google service account.
+- **Never-checked-in members:** Members who never submitted the form don't appear in attendance. 
 - **Price delay:** Prices come from `GOOGLEFINANCE` in the sheet and may be delayed up to 20 minutes.
 
 ## Out of scope (this version)
