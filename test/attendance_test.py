@@ -20,9 +20,9 @@ TODAY = date(2026, 10, 7)  # two meetings held: 9/30 and 10/7
 
 def test_meeting_dates():
     dates = meeting_dates()
-    assert len(dates) == 12
+    assert len(dates) == 16
     assert dates[0] == date(2026, 9, 30)
-    assert dates[-1] == date(2026, 12, 16)
+    assert dates[-1] == date(2027, 1, 13)
     assert all(d.weekday() == 2 for d in dates)  # all Wednesdays
 
 
@@ -63,9 +63,8 @@ def test_meetings_between_starts_on_first_wednesday():
         date(2026, 9, 30), date(2026, 10, 7), date(2026, 10, 14),
     ]
 
-def test_default_end_is_twelve_meetings_later():
-    assert default_end(date(2026, 9, 30)) == date(2026, 12, 16)
-
+def test_default_end_is_sixteen_meetings_later():
+    assert default_end(date(2026, 9, 30)) == date(2027, 1, 13)
 
 def test_start_date_limits_the_analysis():
     meetings = meetings_between(date(2026, 10, 7), date(2026, 10, 7))
