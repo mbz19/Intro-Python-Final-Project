@@ -125,7 +125,7 @@ To change the schedule, edit the constants at the top of `app/attendance.py`:
 
 ```python
 FIRST_MEETING = date(2026, 9, 30)
-MEETING_COUNT = 12
+MEETING_COUNT = 16
 WINDOW_START = time(20, 0)
 WINDOW_END = time(21, 0)
 ```
