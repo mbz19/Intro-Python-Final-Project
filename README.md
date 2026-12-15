@@ -152,7 +152,7 @@ The tests use fake rows and stub out the Google calls, so they need no API key o
 ## Known limitations
 
 - **Board edits:** An API key can only *read* sheets, so board members edit holdings in the Google Sheet. The Admin page links to it. Editing from the app would need a Google service account.
-- **Never-checked-in members:** Members who never submitted the form don't appear in attendance. A roster tab would fix this.
+- **Never-checked-in members:** Members who never submitted the form don't appear in attendance. 
 - **Price delay:** Prices come from `GOOGLEFINANCE` in the sheet and may be delayed up to 20 minutes.
 
 ## Out of scope (this version)
