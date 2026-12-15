@@ -19,7 +19,7 @@ def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-only-change-me")
 
-    # lets templates write {{ value | usd }} and {{ fraction | pct }}
+    
     app.jinja_env.filters["usd"] = to_usd
     app.jinja_env.filters["pct"] = to_pct
 
