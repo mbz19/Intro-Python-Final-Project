@@ -47,7 +47,7 @@ def test_build_portfolio(stocks, sheet_rows):
         assert holding["pe"] == to_number(row[10])
 
 
-# (sort key, position of the sheet column it should follow)
+# (sort key)
 @pytest.mark.parametrize("sort_by, column", [
     ("name", 0),
     ("qty", 2),
@@ -57,7 +57,8 @@ def test_build_portfolio(stocks, sheet_rows):
     ("return", 7),
     ("weekly", 8),
     ("gain", 9),
-    ("weight", 6),  # the bigger the market value, the bigger the weight
+    ("weight", 6),  
+
 ])
 @pytest.mark.parametrize("descending", [True, False])
 def test_sort_by_column(stocks, sheet_rows, sort_by, column, descending):

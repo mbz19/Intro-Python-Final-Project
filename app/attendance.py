@@ -3,10 +3,10 @@
 from datetime import date, datetime, time, timedelta
 
 FIRST_MEETING = date(2026, 9, 30)   # default start date: first Wednesday meeting of the semester
-MEETING_COUNT = 12                  # default length: 12 weekly meetings
-MEETING_WEEKDAY = 2                 # Monday is 0, so Wednesday (when we meet) is 2
-WINDOW_START = time(20, 0)          # 8:00 pm, start of meetings
-WINDOW_END = time(21, 0)            # 9:00 pm, end of meetings
+MEETING_COUNT = 16                  # default length: 16 weekly meetings
+MEETING_WEEKDAY = 2                 # Monday is 0, Wednesday is 2
+WINDOW_START = time(20, 0)          # 8:00 pm, start meetings
+WINDOW_END = time(21, 0)            # 9:00 pm, end meetings
 
 
 def meeting_dates(first=FIRST_MEETING, count=MEETING_COUNT):
@@ -14,12 +14,10 @@ def meeting_dates(first=FIRST_MEETING, count=MEETING_COUNT):
 
 
 def default_end(start):
-    """With no end date picked, analyze one semester (12 meetings) from the start date."""
     return start + timedelta(weeks=MEETING_COUNT - 1)
 
 
 def meetings_between(start, end):
-    """Every meeting day (Wednesday) from start to end, both included."""
     first = start + timedelta(days=(MEETING_WEEKDAY - start.weekday()) % 7)
     meetings = []
     while first <= end:
@@ -47,7 +45,6 @@ def _column(header, *words):
 
 
 def parse_check_ins(rows, meetings=None):
-    """Submissions outside the first-to-last meeting dates are skipped, not listed as rejected."""
     meetings = set(meeting_dates() if meetings is None else meetings)
     parsed = {"check_ins": set(), "netids": set(), "rejected": []}
     if not rows or not meetings:
@@ -64,7 +61,7 @@ def parse_check_ins(rows, meetings=None):
         submitted = parse_timestamp(row[time_col])
 
         if submitted is not None and not first <= submitted.date() <= last:
-            continue  # continues if outside the dates being analyzed
+            continue  
 
         if not netid:
             reason = "No NetID"
@@ -96,7 +93,7 @@ def build_attendance(parsed, meetings=None, today=None):
 
     members = []
     for netid in sorted(parsed["netids"]):
-        present = [(netid, m) in check_ins for m in held]  # one True/False per meeting
+        present = [(netid, m) in check_ins for m in held]  
         attended = sum(present)
         members.append({
             "netid": netid,

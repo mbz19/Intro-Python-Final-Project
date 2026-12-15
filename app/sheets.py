@@ -1,5 +1,4 @@
 # app/sheets.py
-# The only file that talks to Google. Everything else gets plain lists of rows.
 
 import os
 from urllib.parse import quote

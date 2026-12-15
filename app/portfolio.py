@@ -2,7 +2,7 @@
 
 SORT_KEYS = {
     "name": "name",
-    "symbol": "ticker",  # the column shows the ticker, not "NASDAQ:AAPL"
+    "symbol": "ticker",  
     "qty": "qty",
     "cost": "cost_per_share",
     "price": "price",

@@ -73,6 +73,6 @@ def test_start_date_limits_the_analysis():
     members = {m["netid"]: m for m in data["members"]}
     assert data["meetings"] == [date(2026, 10, 7)]
     assert members["cd456"]["rate"] == 1.0
-    assert members["ab123"]["rate"] == 0     # only made it on 9/30, which is before the start
-    assert "ef789" not in members             # only submitted on 10/8, after the end
+    assert members["ab123"]["rate"] == 0     
+    assert "ef789" not in members             
     assert [r["reason"] for r in data["rejected"]] == ["Outside 8–9 pm", "No NetID"]
