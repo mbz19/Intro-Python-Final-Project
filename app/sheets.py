@@ -19,7 +19,11 @@ BASE_URL = "https://sheets.googleapis.com/v4/spreadsheets"
 
 
 def _get_json(url, params):
-    response = requests.get(url, params=params, timeout=10)
+    try:
+        response = requests.get(url, params=params, timeout=10)
+    except requests.RequestException:
+        # the error text includes the URL, and the URL includes the API key
+        raise RuntimeError("Could not reach Google Sheets. Check the internet connection.") from None
     if not response.ok:
         try:
             message = response.json()["error"]["message"]
