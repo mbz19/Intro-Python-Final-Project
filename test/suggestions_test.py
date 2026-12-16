@@ -41,9 +41,12 @@ def test_raise_cash_sells_lowest_gain_first():
     assert summary["shortfall"] == 0
 
 
-def test_rule_sales_count_toward_cash():
-    sales, _ = sell_suggestions(HOLDINGS, loss_pct=20, gain_pct=50, cash_needed=1000)
-    assert "Raise cash" not in [s["reason"] for s in sales]
+def test_losses_are_sold_first():
+    # all of LOSE ($700) and DOWN ($950), then 7 shares of WIN ($1,400); FLAT is never reached
+    sales, summary = sell_suggestions(HOLDINGS, loss_pct=20, gain_pct=50, cash_needed=3000)
+    assert tickers(sales) == [("LOSE", "Stop-loss"), ("DOWN", "Raise cash"), ("WIN", "Take profit")]
+    assert [s["shares"] for s in sales] == [10, 10, 7]
+    assert summary["proceeds"] == 3050
 
 
 def test_shortfall_when_portfolio_is_too_small():
@@ -60,7 +63,9 @@ def test_csv():
     assert lines[1] == "LOSE,LOSE Inc,Stop-loss,10,70.00,700.00,-300.00,-30.00%"
     assert len(lines) == 3
 
-def test_losses_are_listed_first():
-    # LOSE (stop-loss) + WIN (take profit) raise $2,700, so 4 shares of DOWN cover the last $300
-    sales, _ = sell_suggestions(HOLDINGS, loss_pct=20, gain_pct=50, cash_needed=3000)
-    assert tickers(sales) == [("LOSE", "Stop-loss"), ("DOWN", "Raise cash"), ("WIN", "Take profit")]
+def test_cash_need_caps_the_list():
+    # $300 needed: 5 shares of LOSE ($350) is enough, so nothing else is sold
+    sales, summary = sell_suggestions(HOLDINGS, loss_pct=20, gain_pct=50, cash_needed=300)
+    assert tickers(sales) == [("LOSE", "Stop-loss")]
+    assert sales[0]["shares"] == 5
+    assert summary["proceeds"] == 350
