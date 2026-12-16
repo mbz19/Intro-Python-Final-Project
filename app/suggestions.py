@@ -32,37 +32,47 @@ def _sale(h, shares, reason):
     }
 
 
+def _priority(h, loss_pct, gain_pct):
+    """Which holdings sell first (lower number first) and why."""
+    r = h["return_pct"]
+    if r is not None and loss_pct is not None and r <= -loss_pct / 100:
+        return 0, STOP_LOSS
+    if h["gain"] < 0:
+        return 1, RAISE_CASH      # other losing stocks
+    if r is not None and gain_pct is not None and r >= gain_pct / 100:
+        return 2, TAKE_PROFIT
+    return 3, RAISE_CASH          # other winning stocks
+
+
 def sell_suggestions(holdings, loss_pct=DEFAULT_LOSS_PCT, gain_pct=DEFAULT_GAIN_PCT, cash_needed=None):
     """Returns (sales, summary).
 
     loss_pct and gain_pct are percents, like 20 for 20%. None turns that rule off.
-    1. Stop-loss: sell the whole position if its return is down loss_pct or more.
-    2. Take profit: sell the whole position if its return is up gain_pct or more.
-    3. Raise cash: if those sales don't cover cash_needed, sell the other holdings,
-       lowest gain first, in whole shares, until they do.
+    No cash_needed: sell every stop-loss stock (down loss_pct or more) and every
+    take-profit stock (up gain_pct or more), whole positions.
+    With cash_needed: sell in this order and stop once the cash is raised:
+    stop-loss stocks, other losing stocks, take-profit stocks, other winning stocks,
+    lowest gain first within each group, in whole shares.
     """
-    sales, others = [], []
-    for h in holdings:
-        r = h["return_pct"]
-        if r is not None and loss_pct is not None and r <= -loss_pct / 100:
-            sales.append(_sale(h, h["qty"], STOP_LOSS))
-        elif r is not None and gain_pct is not None and r >= gain_pct / 100:
-            sales.append(_sale(h, h["qty"], TAKE_PROFIT))
-        else:
-            others.append(h)
-
     cash_needed = cash_needed or 0
-    still_needed = cash_needed - sum(s["proceeds"] for s in sales)
-    for h in sorted(others, key=lambda h: h["gain"]):  # lowest gain first
-        if still_needed <= 0:
-            break
-        if h["price"] <= 0:
-            continue
-        shares = min(h["qty"], math.ceil(still_needed / h["price"]))
-        sales.append(_sale(h, shares, RAISE_CASH))
-        still_needed -= shares * h["price"]
+    ranked = sorted(holdings, key=lambda h: (_priority(h, loss_pct, gain_pct)[0], h["gain"]))
 
-    sales.sort(key=lambda s: s["gain"])  # losses first, biggest loss at the top
+    sales = []
+    still_needed = cash_needed
+    for h in ranked:
+        _, reason = _priority(h, loss_pct, gain_pct)
+        if cash_needed:
+            if still_needed <= 0:
+                break
+            if h["price"] <= 0:
+                continue
+            shares = min(h["qty"], math.ceil(still_needed / h["price"]))
+        elif reason == RAISE_CASH:
+            continue              # no cash goal, so only the two rules sell
+        else:
+            shares = h["qty"]
+        sales.append(_sale(h, shares, reason))
+        still_needed -= shares * h["price"]
 
     proceeds = sum(s["proceeds"] for s in sales)
 
