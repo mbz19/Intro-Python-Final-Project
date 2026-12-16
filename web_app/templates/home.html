@@ -64,4 +64,77 @@
     {{ holdings_table(top_losers) }}
   </div>
 </div>
+
+<h2 class="h5 mt-5" id="sell">Sell suggestions</h2>
+<form class="row g-2 align-items-end mb-3" method="get" action="{{ url_for('home_routes.dashboard') }}#sell">
+  <div class="col-sm-6 col-lg-3">
+    <label class="form-label small text-muted" for="loss">Stop-loss: sell if down (%)</label>
+    <input class="form-control" type="number" min="0" step="any" id="loss" name="loss"
+           value="{{ '%g' | format(settings.loss) if settings.loss is not none else '' }}" placeholder="off">
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <label class="form-label small text-muted" for="gain">Take profit: sell if up (%)</label>
+    <input class="form-control" type="number" min="0" step="any" id="gain" name="gain"
+           value="{{ '%g' | format(settings.gain) if settings.gain is not none else '' }}" placeholder="off">
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <label class="form-label small text-muted" for="cash">Cash needed ($)</label>
+    <input class="form-control" type="number" min="0" step="any" id="cash" name="cash"
+           value="{{ '%g' | format(settings.cash) if settings.cash is not none else '' }}" placeholder="0">
+  </div>
+  <div class="col-sm-6 col-lg-3 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Apply</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('home_routes.dashboard') }}#sell">Reset</a>
+    <a class="btn btn-outline-success" href="{{ url_for('home_routes.sell_list_csv', **request.args) }}">Download CSV</a>
+  </div>
+</form>
+
+<p class="text-muted small">
+  Leave a box blank to turn that rule off. Cash still needed after the stop-loss and take-profit sales
+  is raised by selling the other holdings, lowest gain first.
+</p>
+
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Ticker</th><th>Company</th><th>Reason</th>
+        <th class="text-end">Shares to sell</th><th class="text-end">Price</th>
+        <th class="text-end">Proceeds</th><th class="text-end">Realized gain/loss</th><th class="text-end">Return</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for s in sales %}
+      <tr>
+        <td><a href="{{ s.yahoo_url }}" target="_blank" rel="noopener">{{ s.ticker }}</a></td>
+        <td>{{ s.name }}</td>
+        <td><span class="badge {{ {'Stop-loss': 'bg-danger', 'Take profit': 'bg-success'}.get(s.reason, 'bg-secondary') }}">{{ s.reason }}</span></td>
+        <td class="text-end">{{ '%g' | format(s.shares) }}</td>
+        <td class="text-end">{{ s.price | usd }}</td>
+        <td class="text-end">{{ s.proceeds | usd }}</td>
+        <td class="text-end {{ 'gain' if s.gain >= 0 else 'loss' }}">{{ s.gain | usd }}</td>
+        <td class="text-end {{ 'gain' if s.gain >= 0 else 'loss' }}">{{ s.return_pct | pct }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-muted">No sales suggested with these settings.</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if sales %}
+    <tfoot>
+      <tr class="fw-bold">
+        <td colspan="5">Total ({{ sell_summary.count }} sales)</td>
+        <td class="text-end">{{ sell_summary.proceeds | usd }}</td>
+        <td class="text-end {{ 'gain' if sell_summary.realized_gain >= 0 else 'loss' }}">{{ sell_summary.realized_gain | usd }}</td>
+        <td></td>
+      </tr>
+    </tfoot>
+    {% endif %}
+  </table>
+</div>
+
+{% if sell_summary.shortfall > 0 %}
+<div class="alert alert-warning">
+  Selling everything suggested still leaves {{ sell_summary.shortfall | usd }} of the {{ sell_summary.cash_needed | usd }} needed.
+</div>
+{% endif %}
 {% endblock %}
