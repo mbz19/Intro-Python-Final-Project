@@ -50,7 +50,6 @@ def sell_suggestions(holdings, loss_pct=DEFAULT_LOSS_PCT, gain_pct=DEFAULT_GAIN_
             sales.append(_sale(h, h["qty"], TAKE_PROFIT))
         else:
             others.append(h)
-    sales.sort(key=lambda s: s["return_pct"])  # biggest loss first
 
     cash_needed = cash_needed or 0
     still_needed = cash_needed - sum(s["proceeds"] for s in sales)
@@ -63,7 +62,10 @@ def sell_suggestions(holdings, loss_pct=DEFAULT_LOSS_PCT, gain_pct=DEFAULT_GAIN_
         sales.append(_sale(h, shares, RAISE_CASH))
         still_needed -= shares * h["price"]
 
+    sales.sort(key=lambda s: s["gain"])  # losses first, biggest loss at the top
+
     proceeds = sum(s["proceeds"] for s in sales)
+
     summary = {
         "count": len(sales),
         "proceeds": proceeds,

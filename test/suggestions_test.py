@@ -59,3 +59,8 @@ def test_csv():
     assert lines[0] == ",".join(CSV_COLUMNS)
     assert lines[1] == "LOSE,LOSE Inc,Stop-loss,10,70.00,700.00,-300.00,-30.00%"
     assert len(lines) == 3
+
+def test_losses_are_listed_first():
+    # LOSE (stop-loss) + WIN (take profit) raise $2,700, so 4 shares of DOWN cover the last $300
+    sales, _ = sell_suggestions(HOLDINGS, loss_pct=20, gain_pct=50, cash_needed=3000)
+    assert tickers(sales) == [("LOSE", "Stop-loss"), ("DOWN", "Raise cash"), ("WIN", "Take profit")]
