@@ -7,7 +7,7 @@ from flask import Blueprint, render_template, flash, request, redirect, url_for,
 from app.sheets import get_holdings_rows
 from app.portfolio import build_portfolio, sort_holdings, to_number
 from app.suggestions import (
-    sell_suggestions, suggestions_csv, DEFAULT_LOSS_PCT, DEFAULT_GAIN_PCT,
+    sell_suggestions, sell_alerts, suggestions_csv, DEFAULT_LOSS_PCT, DEFAULT_GAIN_PCT,
 )
 
 home_routes = Blueprint("home_routes", __name__)
@@ -46,6 +46,7 @@ def dashboard():
     return render_template(
         "home.html",
         summary=summary,
+        alerts=sell_alerts(holdings),
         top_gainers=[h for h in by_gain if h["gain"] > 0][:5],
         top_losers=[h for h in reversed(by_gain) if h["gain"] < 0][:5],
         settings=settings,

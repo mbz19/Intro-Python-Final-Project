@@ -4,7 +4,7 @@
 
 A Flask web app for **Georgetown Collegiate Investors (GCI)**. It brings the club's portfolio and attendance, which live in separate Google Sheets, into one place:
 
-1. **Portfolio dashboard:** total value, cost basis, gain/loss and portfolio return, plus the top gainers and losers.
+1. **Portfolio dashboard:** total value, cost basis, gain/loss and portfolio return, plus the top gainers and losers, alerts for holdings past their sell limits, and a sell suggestions list you can download as a CSV.
 2. **Holdings list:** every stock with its price, gain/loss, weekly move, portfolio weight, P/E and a link to its Yahoo Finance news page. You can sort by any column and filter to big weekly movers.
 3. **Attendance sheet (board only):** attendance by member and by meeting, attendance rate, a below-threshold filter, and a list of check-ins that didn't count.
 
@@ -18,6 +18,7 @@ The app reads Google Sheets live on every page load. Any edit to the sheets show
 ├── app/                      # plain Python logic (no Flask)
 │   ├── sheets.py             # the only file that calls the Google Sheets API
 │   ├── portfolio.py          # gain/loss, return, weights, sorting, Yahoo links
+│   ├── suggestions.py        # sell-limit alerts, sell suggestions and the CSV download
 │   └── attendance.py         # meeting schedule, check-in rules, attendance rates
 ├── web_app/
 │   ├── __init__.py           # create_app(): registers blueprints and template filters
@@ -108,10 +109,25 @@ Open http://127.0.0.1:5000.
 ## How the data is read
 
 ### Holdings sheet
-- Reads the portfolio tab from **row 10 down, columns B to L**: Company Name, Symbol, Qty, Cost/share, Cost, Price, Mkt value, Total % Change, Weekly % Change, Gain, P/E.
+- Reads the portfolio tab from **row 10 down, columns B to N**: Company Name, Symbol, Qty, Cost/share, Cost, Price, Mkt value, Total % Change, Weekly % Change, Gain, P/E, Sell below, Sell above.
 - Skips blank rows and total rows.
 - Recalculates cost, market value, gain and return from **Qty, Cost/share and Price**.
 - Turns symbols into Yahoo tickers, for example `NASDAQ:AAPL → AAPL` and `NYSE:BRK.B → BRK-B`.
+
+### Sell limits (columns M and N)
+When you add a holding to the sheet, you can give it its own sell limits:
+
+| Column | Header | What to type | Meaning |
+|---|---|---|---|
+| M | Sell below | `20` | Alert once the stock is **down 20% or more** from its cost/share |
+| N | Sell above | `50` | Alert once the stock is **up 50% or more** from its cost/share |
+
+- Type plain numbers: `20`, not `20%`. Google Sheets saves `20%` as 0.2, which the app would read as a 0.2% limit. The alert shows the limit it used, so a wrong one is easy to spot.
+- Leave a cell blank for no alert on that side.
+- Holdings past a limit are listed in a yellow box at the top of the dashboard, with the limit that was crossed.
+
+### Sell suggestions (dashboard)
+Below the gainers and losers, **Sell if below** and **Sell if above** apply one limit to every holding at once, for trying out "what if" numbers. Add a **Cash needed** amount to get a list that raises it, selling losing stocks first, and **Download CSV** to save the list. These boxes don't change the per-holding limits in the sheet.
 
 ### Attendance (Google Form responses)
 A check-in **counts** only when all of these are true:

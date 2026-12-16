@@ -48,9 +48,16 @@ def yahoo_link(symbol):
     return f"https://finance.yahoo.com/quote/{yahoo_ticker(symbol)}/news"
 
 
+def to_limit(value):
+    """A sell limit typed in the sheet, as a percent: 20 means 20%. Blank -> None. -20 counts the same as 20."""
+    number = to_number(value)
+    return abs(number) if number is not None else None
+
+
 def parse_holding(row):
-    row = list(row) + [""] * (11 - len(row))  # the API drops empty cells at the end of a row
-    name, symbol, qty, cost_per_share, _cost, price, _mkt, _total_pct, weekly_pct, _gain, pe = row[:11]
+    row = list(row) + [""] * (13 - len(row))  # the API drops empty cells at the end of a row
+    (name, symbol, qty, cost_per_share, _cost, price, _mkt, _total_pct, weekly_pct, _gain, pe,
+     sell_below, sell_above) = row[:13]
 
     symbol = str(symbol).strip()
     qty = to_number(qty)
@@ -76,6 +83,8 @@ def parse_holding(row):
         "return_pct": gain / cost if cost else None,
         "weekly_pct": to_number(weekly_pct),
         "pe": to_number(pe),
+        "sell_below": to_limit(sell_below),  # column M: 20 means "sell if it falls 20% below cost"
+        "sell_above": to_limit(sell_above),  # column N: 50 means "sell if it rises 50% above cost"
         "weight": None,  # set in build_portfolio
     }
 
