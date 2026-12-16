@@ -41,6 +41,12 @@ def test_parse_holding_reads_sell_limits():
     holding = parse_holding(["Test Co", "NYSE:TEST", 10, 100, 1000, 70, 700, -0.3, 0, -300, 12, 20])
     assert holding["sell_below"] == 20
     assert holding["sell_above"] is None
+    assert holding["sector"] is None  # column O is blank
+
+
+def test_parse_holding_reads_sector():
+    holding = parse_holding(["Test Co", "NYSE:TEST", 10, 100, 1000, 70, 700, -0.3, 0, -300, 12, "", "", " HC "])
+    assert holding["sector"] == "HC"
 
 
 def test_build_portfolio(stocks, sheet_rows):

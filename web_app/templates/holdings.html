@@ -3,7 +3,7 @@
 
 {% block content %}
 {% macro sort_link(label, key) -%}
-  {% set first_order = 'asc' if key in ('name', 'symbol') else 'desc' %}
+  {% set first_order = 'asc' if key in ('name', 'symbol', 'sector') else 'desc' %}
   {% if sort_by == key %}
     {% set next_order = 'asc' if order == 'desc' else 'desc' %}
   {% else %}
@@ -40,6 +40,7 @@
       <tr>
         <th>{{ sort_link("Ticker", "symbol") }}</th>
         <th>{{ sort_link("Company", "name") }}</th>
+        <th>{{ sort_link("Sector", "sector") }}</th>
         <th class="text-end">{{ sort_link("Qty", "qty") }}</th>
         <th class="text-end">{{ sort_link("Cost/share", "cost") }}</th>
         <th class="text-end">{{ sort_link("Price", "price") }}</th>
@@ -57,6 +58,7 @@
       <tr>
         <td class="fw-semibold">{{ h.ticker }}</td>
         <td>{{ h.name }}</td>
+        <td>{{ h.sector or "—" }}</td>
         <td class="text-end">{{ "%.1f"|format(h.qty) }}</td>
         <td class="text-end">{{ h.cost_per_share | usd }}</td>
         <td class="text-end">{{ h.price | usd }}</td>
@@ -69,7 +71,7 @@
         <td><a href="{{ h.yahoo_url }}" target="_blank" rel="noopener">Yahoo ↗</a></td>
       </tr>
     {% else %}
-      <tr><td colspan="12" class="text-muted">No holdings match.</td></tr>
+      <tr><td colspan="13" class="text-muted">No holdings match.</td></tr>
     {% endfor %}
     </tbody>
   </table>

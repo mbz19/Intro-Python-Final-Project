@@ -18,8 +18,9 @@ load_dotenv()
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-only-change-me")
+    # other websites can't submit the admin forms using a board member's sign-in
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
-    
     app.jinja_env.filters["usd"] = to_usd
     app.jinja_env.filters["pct"] = to_pct
 

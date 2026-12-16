@@ -4,6 +4,10 @@
 {% block content %}
 <h1 class="h3">Board Admin</h1>
 <div class="list-group my-3">
+  <a class="list-group-item list-group-item-action" href="{{ url_for('admin_routes.new_holding') }}">
+    <strong>Add a holding</strong><br>
+    <small class="text-muted">Add a stock to the holdings sheet with its sell limits and sector.</small>
+  </a>
   <a class="list-group-item list-group-item-action" href="{{ holdings_sheet_url }}" target="_blank" rel="noopener">
     <strong>Edit holdings ↗</strong><br>
     <small class="text-muted">Opens GCI Positions (Live). Changes appear here on the next page load.</small>

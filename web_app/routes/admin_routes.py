@@ -6,8 +6,10 @@ from functools import wraps
 
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 
+from app.new_holding import read_form, SECTORS
 from app.sheets import (
-    sheet_url, HOLDINGS_SHEET_ID, HOLDINGS_GID, ATTENDANCE_SHEET_ID, ATTENDANCE_GID,
+    add_holding, sheet_url, CREDENTIALS_FILE,
+    HOLDINGS_SHEET_ID, HOLDINGS_GID, ATTENDANCE_SHEET_ID, ATTENDANCE_GID,
 )
 
 admin_routes = Blueprint("admin_routes", __name__)
@@ -55,3 +57,24 @@ def admin_home():
         holdings_sheet_url=sheet_url(HOLDINGS_SHEET_ID, HOLDINGS_GID),
         attendance_sheet_url=sheet_url(ATTENDANCE_SHEET_ID, ATTENDANCE_GID),
     )
+
+
+@admin_routes.route("/admin/holdings/new", methods=["GET", "POST"])
+@admin_required
+def new_holding():
+    """Form for adding a stock to the holdings sheet, with its sell limits and sector."""
+    if request.method == "POST":
+        holding, errors = read_form(request.form)
+        if not errors:
+            try:
+                row_number = add_holding(holding)
+                flash(f"Added {holding['symbol']} to row {row_number} of the holdings sheet.", "success")
+                return redirect(url_for("holdings_routes.holdings_list"))
+            except FileNotFoundError:
+                errors.append(f"Adding holdings needs the service account key file ({CREDENTIALS_FILE}). "
+                              "See step 6 of the README setup.")
+            except Exception as err:
+                errors.append(f"Couldn't add {holding['symbol']}: {err}")
+        for error in errors:
+            flash(error, "danger")
+    return render_template("add_holding.html", form=request.form, sectors=SECTORS)
