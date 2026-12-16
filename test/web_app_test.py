@@ -62,3 +62,20 @@ def test_attendance_after_login(client):
     response = client.get("/attendance")
     assert response.status_code == 200
     assert b"ab123" in response.data
+
+def test_dashboard_sell_suggestions(client):
+    page = client.get("/?loss=0&gain=").data.decode()  # stop-loss at 0% flags every losing stock
+    assert "Sell suggestions" in page
+    assert "Stop-loss" in page
+    off = client.get("/?loss=&gain=").data.decode()
+    assert "No sales suggested with these settings." in off
+
+
+def test_sell_list_download(client):
+    response = client.get("/dashboard/sell-list.csv?loss=0&gain=0")
+    assert response.status_code == 200
+    assert response.mimetype == "text/csv"
+    assert "attachment" in response.headers["Content-Disposition"]
+    lines = response.data.decode().splitlines()
+    assert lines[0].startswith("Ticker,Company,Reason")
+    assert len(lines) == 1 + 6  # every test stock is either down or up
