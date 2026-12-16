@@ -2,6 +2,7 @@
 flask
 requests
 python-dotenv
+gspread  # writes new holdings to the sheet with a service account
 
 # testing:
 pytest

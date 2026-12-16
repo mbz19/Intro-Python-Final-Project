@@ -81,6 +81,9 @@ def test_dashboard_sell_alerts(client, monkeypatch, stocks):
     assert 0 < len(crossed) < len(stocks)  # some stocks are past a limit and some aren't
     assert f"{len(crossed)} holdings are past a sell limit" in page
 
+def test_dashboard_ignores_infinite_cash(client):
+    assert client.get("/?cash=inf").status_code == 200
+    assert client.get("/dashboard/sell-list.csv?cash=1e999").status_code == 200
 
 def test_sell_list_download(client):
     response = client.get("/dashboard/sell-list.csv?loss=0&gain=0")
@@ -90,3 +93,47 @@ def test_sell_list_download(client):
     lines = response.data.decode().splitlines()
     assert lines[0].startswith("Ticker,Company,Reason")
     assert len(lines) == 1 + 6  # every test stock is either down or up
+
+
+GOOD_HOLDING = {"symbol": "NASDAQ:NVDA", "qty": "5", "cost_per_share": "120", "sell_below": "20", "sector": "TMT"}
+
+
+def test_add_holding_requires_admin(client):
+    response = client.get("/admin/holdings/new")
+    assert response.status_code == 302
+    assert "/admin/login" in response.headers["Location"]
+
+
+def test_add_holding(client, monkeypatch):
+    added = []
+    monkeypatch.setattr("web_app.routes.admin_routes.add_holding", lambda holding: added.append(holding) or 42)
+    client.post("/admin/login", data={"admin_key": "test-key"})
+    assert "Add a holding" in client.get("/admin").data.decode()
+
+    response = client.post("/admin/holdings/new", data=GOOD_HOLDING)
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/holdings")
+    assert added[0]["symbol"] == "NASDAQ:NVDA"
+    assert added[0]["sell_below"] == 20
+    assert added[0]["sector"] == "TMT"
+    assert "Added NASDAQ:NVDA to row 42" in client.get("/holdings").data.decode()
+
+
+def test_add_holding_form_errors(client, monkeypatch):
+    added = []
+    monkeypatch.setattr("web_app.routes.admin_routes.add_holding", lambda holding: added.append(holding))
+    client.post("/admin/login", data={"admin_key": "test-key"})
+    page = client.post("/admin/holdings/new", data={**GOOD_HOLDING, "qty": "0"}).data.decode()
+    assert "Shares must be a number above 0." in page
+    assert 'value="NASDAQ:NVDA"' in page  # what was typed stays in the form
+    assert added == []  # nothing was written to the sheet
+
+
+def test_add_holding_without_credentials(client, monkeypatch):
+    def no_key_file(holding):
+        raise FileNotFoundError("google-credentials.json")
+
+    monkeypatch.setattr("web_app.routes.admin_routes.add_holding", no_key_file)
+    client.post("/admin/login", data={"admin_key": "test-key"})
+    page = client.post("/admin/holdings/new", data=GOOD_HOLDING).data.decode()
+    assert "needs the service account key file" in page

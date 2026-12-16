@@ -1,5 +1,7 @@
 # app/portfolio.py
 
+import math
+
 SORT_KEYS = {
     "name": "name",
     "symbol": "ticker",  
@@ -12,20 +14,22 @@ SORT_KEYS = {
     "weekly": "weekly_pct",
     "weight": "weight",
     "pe": "pe",
+    "sector": "sector",
 }
 
 
 def to_number(value):
     if isinstance(value, (int, float)):
-        return float(value)
-    text = str(value).replace("$", "").replace(",", "").replace("%", "").strip()
-    if text.startswith("(") and text.endswith(")"):
-        text = "-" + text[1:-1]
-    try:
-        return float(text)
-    except ValueError:
-        return None
-
+        number = float(value)
+    else:
+        text = str(value).replace("$", "").replace(",", "").replace("%", "").strip()
+        if text.startswith("(") and text.endswith(")"):
+            text = "-" + text[1:-1]
+        try:
+            number = float(text)
+        except ValueError:
+            return None
+    return number if math.isfinite(number) else None
 
 def to_usd(value):
     if value is None:
@@ -55,9 +59,9 @@ def to_limit(value):
 
 
 def parse_holding(row):
-    row = list(row) + [""] * (13 - len(row))  # the API drops empty cells at the end of a row
+    row = list(row) + [""] * (14 - len(row))  # the API drops empty cells at the end of a row
     (name, symbol, qty, cost_per_share, _cost, price, _mkt, _total_pct, weekly_pct, _gain, pe,
-     sell_below, sell_above) = row[:13]
+     sell_below, sell_above, sector) = row[:14]
 
     symbol = str(symbol).strip()
     qty = to_number(qty)
@@ -85,6 +89,7 @@ def parse_holding(row):
         "pe": to_number(pe),
         "sell_below": to_limit(sell_below),  # column M: 20 means "sell if it falls 20% below cost"
         "sell_above": to_limit(sell_above),  # column N: 50 means "sell if it rises 50% above cost"
+        "sector": str(sector).strip() or None,  # column O: HC, TMT, ... (blank sorts last)
         "weight": None,  # set in build_portfolio
     }
 

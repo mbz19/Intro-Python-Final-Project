@@ -11,6 +11,8 @@ def test_to_number():
     assert to_number("$1,394.72") == 1394.72
     assert to_number("(134.54)") == -134.54
     assert to_number("Not Available") is None
+    assert to_number("inf") is None
+    assert to_number("nan") is None
 
 
 def test_formatting():
@@ -41,6 +43,12 @@ def test_parse_holding_reads_sell_limits():
     holding = parse_holding(["Test Co", "NYSE:TEST", 10, 100, 1000, 70, 700, -0.3, 0, -300, 12, 20])
     assert holding["sell_below"] == 20
     assert holding["sell_above"] is None
+    assert holding["sector"] is None  # column O is blank
+
+
+def test_parse_holding_reads_sector():
+    holding = parse_holding(["Test Co", "NYSE:TEST", 10, 100, 1000, 70, 700, -0.3, 0, -300, 12, "", "", " HC "])
+    assert holding["sector"] == "HC"
 
 
 def test_build_portfolio(stocks, sheet_rows):
