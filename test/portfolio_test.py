@@ -11,6 +11,8 @@ def test_to_number():
     assert to_number("$1,394.72") == 1394.72
     assert to_number("(134.54)") == -134.54
     assert to_number("Not Available") is None
+    assert to_number("inf") is None
+    assert to_number("nan") is None
 
 
 def test_formatting():

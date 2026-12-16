@@ -81,6 +81,9 @@ def test_dashboard_sell_alerts(client, monkeypatch, stocks):
     assert 0 < len(crossed) < len(stocks)  # some stocks are past a limit and some aren't
     assert f"{len(crossed)} holdings are past a sell limit" in page
 
+def test_dashboard_ignores_infinite_cash(client):
+    assert client.get("/?cash=inf").status_code == 200
+    assert client.get("/dashboard/sell-list.csv?cash=1e999").status_code == 200
 
 def test_sell_list_download(client):
     response = client.get("/dashboard/sell-list.csv?loss=0&gain=0")

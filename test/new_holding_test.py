@@ -61,7 +61,9 @@ def test_read_form_errors(field, value, message):
     ("NASDAQ:AMZN", 11),   # between AAPL (row 10) and CVS (row 11)
     ("NASDAQ:NVDA", 13),   # after META, before ZTS
     ("NYSE:ZZZZ", 14),     # after ZTS, above the ETFs
+    ("NASDAQ:AAL", 11),    # before AAPL, but row 10 would fall outside the sheet's totals
 ])
+
 def test_insert_row_number_keeps_a_to_z(symbol, row):
     assert insert_row_number(SYMBOLS, symbol) == row
 

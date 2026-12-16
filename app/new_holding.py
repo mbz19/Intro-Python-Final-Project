@@ -57,15 +57,16 @@ def insert_row_number(symbols, new_symbol):
     if new_ticker in [yahoo_ticker(str(symbol)) for symbol in symbols]:
         raise ValueError(f"{new_ticker} is already in the portfolio. Change its row in the sheet instead.")
 
+    row = FIRST_ROW + len(symbols)
     previous = ""
     for i, symbol in enumerate(symbols):
         ticker = yahoo_ticker(str(symbol))
-        # stop at a blank row, where the A-Z stocks end (the ETFs under them start over at GLD),
-        # or at the first ticker that comes after the new one
+        
         if not ticker or ticker < previous or ticker > new_ticker:
-            return FIRST_ROW + i
+            row = FIRST_ROW + i
+            break
         previous = ticker
-    return FIRST_ROW + len(symbols)
+    return max(row, FIRST_ROW + 1)
 
 
 def blank_if_none(value):

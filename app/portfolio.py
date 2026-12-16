@@ -1,5 +1,7 @@
 # app/portfolio.py
 
+import math
+
 SORT_KEYS = {
     "name": "name",
     "symbol": "ticker",  
@@ -18,15 +20,16 @@ SORT_KEYS = {
 
 def to_number(value):
     if isinstance(value, (int, float)):
-        return float(value)
-    text = str(value).replace("$", "").replace(",", "").replace("%", "").strip()
-    if text.startswith("(") and text.endswith(")"):
-        text = "-" + text[1:-1]
-    try:
-        return float(text)
-    except ValueError:
-        return None
-
+        number = float(value)
+    else:
+        text = str(value).replace("$", "").replace(",", "").replace("%", "").strip()
+        if text.startswith("(") and text.endswith(")"):
+            text = "-" + text[1:-1]
+        try:
+            number = float(text)
+        except ValueError:
+            return None
+    return number if math.isfinite(number) else None
 
 def to_usd(value):
     if value is None:
