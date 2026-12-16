@@ -57,7 +57,7 @@ def get_values(sheet_id, cell_range):
 
 def get_holdings_rows():
     tab = get_tab_name(HOLDINGS_SHEET_ID, HOLDINGS_GID)
-    return get_values(HOLDINGS_SHEET_ID, f"'{tab}'!B10:L")
+    return get_values(HOLDINGS_SHEET_ID, f"'{tab}'!B10:N")  # B to L: the holding, M and N: its sell limits
 
 
 def get_attendance_rows():

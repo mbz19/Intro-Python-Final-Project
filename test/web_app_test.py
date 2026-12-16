@@ -64,11 +64,22 @@ def test_attendance_after_login(client):
     assert b"ab123" in response.data
 
 def test_dashboard_sell_suggestions(client):
-    page = client.get("/?loss=0&gain=").data.decode()  # stop-loss at 0% flags every losing stock
+    page = client.get("/?loss=0&gain=").data.decode()  # sell if below 0% flags every losing stock
     assert "Sell suggestions" in page
-    assert "Stop-loss" in page
+    assert "Sell if below" in page
     off = client.get("/?loss=&gain=").data.decode()
     assert "No sales suggested with these settings." in off
+
+
+def test_dashboard_sell_alerts(client, monkeypatch, stocks):
+    assert "past a sell limit" not in client.get("/").data.decode()  # the test sheet has no limits
+
+    rows = [row + [10, 10] for row in stocks]  # sell if down 10%, sell if up 10%
+    monkeypatch.setattr("web_app.routes.home_routes.get_holdings_rows", lambda: rows)
+    page = client.get("/").data.decode()
+    crossed = [row for row in stocks if abs(row[7]) >= 0.10]  # column 7 is the total return
+    assert 0 < len(crossed) < len(stocks)  # some stocks are past a limit and some aren't
+    assert f"{len(crossed)} holdings are past a sell limit" in page
 
 
 def test_sell_list_download(client):

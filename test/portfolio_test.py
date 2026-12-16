@@ -1,7 +1,7 @@
 import pytest
 
 from app.portfolio import (
-    to_number, to_usd, to_pct, yahoo_ticker, parse_holding,
+    to_number, to_usd, to_pct, to_limit, yahoo_ticker, parse_holding,
     build_portfolio, sort_holdings, big_movers,
 )
 
@@ -28,6 +28,19 @@ def test_yahoo_ticker():
 def test_parse_holding_skips_non_holdings():
     assert parse_holding([]) is None
     assert parse_holding(["Total", "", "", "", 1600]) is None
+
+
+def test_to_limit():
+    assert to_limit(20) == 20
+    assert to_limit("-20") == 20   # a "sell below" typed as -20 means the same as 20
+    assert to_limit("") is None
+
+
+def test_parse_holding_reads_sell_limits():
+    # columns M and N hold the sell limits; the API leaves off a blank last cell
+    holding = parse_holding(["Test Co", "NYSE:TEST", 10, 100, 1000, 70, 700, -0.3, 0, -300, 12, 20])
+    assert holding["sell_below"] == 20
+    assert holding["sell_above"] is None
 
 
 def test_build_portfolio(stocks, sheet_rows):

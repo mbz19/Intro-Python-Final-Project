@@ -30,6 +30,21 @@
   <small class="text-muted">Last updated {{ updated_at }}</small>
 </div>
 
+{% if alerts %}
+<div class="alert alert-warning my-3" id="sell-alerts">
+  <strong>{{ alerts | length }} {{ 'holding is' if alerts | length == 1 else 'holdings are' }} past a sell limit</strong>
+  <ul class="mb-0 mt-1">
+  {% for a in alerts %}
+    <li>
+      <a href="{{ a.yahoo_url }}" target="_blank" rel="noopener">{{ a.ticker }}</a> ({{ a.name }})
+      is at <span class="{{ 'gain' if a.return_pct >= 0 else 'loss' }}">{{ a.return_pct | pct }}</span>
+      · {{ a.rule }} {{ a.limit | pct }}
+    </li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
 <div class="row g-3 my-2">
   <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body">
     <div class="text-muted small">Current Value</div>
@@ -68,12 +83,12 @@
 <h2 class="h5 mt-5" id="sell">Sell suggestions</h2>
 <form class="row g-2 align-items-end mb-3" method="get" action="{{ url_for('home_routes.dashboard') }}#sell">
   <div class="col-sm-6 col-lg-3">
-    <label class="form-label small text-muted" for="loss">Stop-loss: sell if down (%)</label>
+    <label class="form-label small text-muted" for="loss">Sell if below: down (%)</label>
     <input class="form-control" type="number" min="0" step="any" id="loss" name="loss"
            value="{{ '%g' | format(settings.loss) if settings.loss is not none else '' }}" placeholder="off">
   </div>
   <div class="col-sm-6 col-lg-3">
-    <label class="form-label small text-muted" for="gain">Take profit: sell if up (%)</label>
+    <label class="form-label small text-muted" for="gain">Sell if above: up (%)</label>
     <input class="form-control" type="number" min="0" step="any" id="gain" name="gain"
            value="{{ '%g' | format(settings.gain) if settings.gain is not none else '' }}" placeholder="off">
   </div>
@@ -91,7 +106,7 @@
 
 <p class="text-muted small">
   Leave a box blank to turn that rule off. With a cash amount, the list stops once that much is raised,
-  selling in this order: stop-loss stocks, other losing stocks, take-profit stocks, then other winners.
+  selling in this order: sell-if-below stocks, other losing stocks, sell-if-above stocks, then other winners.
 </p>
 
 <div class="table-responsive">
@@ -108,7 +123,7 @@
       <tr>
         <td><a href="{{ s.yahoo_url }}" target="_blank" rel="noopener">{{ s.ticker }}</a></td>
         <td>{{ s.name }}</td>
-        <td><span class="badge {{ {'Stop-loss': 'bg-danger', 'Take profit': 'bg-success'}.get(s.reason, 'bg-secondary') }}">{{ s.reason }}</span></td>
+        <td><span class="badge {{ {'Sell if below': 'bg-danger', 'Sell if above': 'bg-success'}.get(s.reason, 'bg-secondary') }}">{{ s.reason }}</span></td>
         <td class="text-end">{{ '%g' | format(s.shares) }}</td>
         <td class="text-end">{{ s.price | usd }}</td>
         <td class="text-end">{{ s.proceeds | usd }}</td>
