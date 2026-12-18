@@ -25,6 +25,7 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+.DS_Store
 
 # PyInstaller
 #   Usually these files are written by a python script from a template
@@ -223,4 +224,4 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Google credentials
-google-credentials.json
+google-credentials.json.DS_Store
