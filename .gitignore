@@ -224,4 +224,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Google credentials
-google-credentials.json.DS_Store
+google-credentials.json
+.DS_Store
